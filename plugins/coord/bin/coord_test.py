@@ -69,6 +69,20 @@ class Coord(unittest.TestCase):
         self.procs["c"].wait()
         self.assertEqual(self.co("b", "wait", k)[0], 0)  # dead session's place is dropped
 
+    def test_yield_before_back_hands_the_loan_back_to_the_lender(self):
+        # The borrower finishes and yields while the lender is still waiting (never ran `back`):
+        # the lender has it again, and the yielder must not re-borrow it from the end of the queue.
+        k = "device:phone"
+        self.co("a", "claim", k)
+        self.co("b", "claim", k)
+        self.co("a", "lend", k, "store only")
+        code, out = self.co("b", "yield", k)
+        self.assertEqual(code, 0)
+        self.assertIn("s-a has it now", out)
+        self.assertEqual(self.co("a", "wait", k)[0], 0)
+        self.assertEqual(self.co("b", "claim", k)[0], 3)
+        self.assertNotIn("borrowing", self.co("a", "status", k)[1])
+
     def test_edit_hook_blocks_other_session_until_turn_ends(self):
         self.assertEqual(self.hook("hook-edit", "a", self.file)[0], 0)
         self.assertEqual(self.hook("hook-edit", "a", self.file)[0], 0)

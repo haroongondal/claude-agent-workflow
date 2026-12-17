@@ -184,6 +184,8 @@ def run(cmd, k, note):
                 return 1, f"you are not borrowing {k}. " + report(k, q)
             q.remove(e)
             q.append(dict(e, state="wait"))
+            if q[0]["state"] == "lent":
+                q[0]["state"] = "hold"  # the loan ends here even if the lender never ran `back`; else tidy lends it to the yielder again
             tidy(q)
             u = user(q)
             return 0, f"gave {k} back; you are queued again." + (f" {name(u)} has it now." if u else "")

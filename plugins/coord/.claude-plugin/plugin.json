@@ -1,6 +1,6 @@
 {
   "name": "coord",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets several Claude Code sessions take turns on the same file, folder, app or device: a shared queue, automatic file claims, and lending a device while you wait on it.",
   "author": {
     "name": "haroongondal"
