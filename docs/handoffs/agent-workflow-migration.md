@@ -8,7 +8,7 @@ Read this file completely first. Trust the verified facts below and do not redo 
 
 ## Goal and fixed constraints
 
-- Skills `parallel-agents-coord` and `phased-orchestration`, the `context-handoff` hook and the `coord` plugin live in this repo (`~/Documents/claude-agent-workflow`, private GitHub `haroongondal/claude-agent-workflow`), not in `~/.claude` and not in apps-hub.
+- Skills `parallel-agents-coord` and `phased-orchestration`, the `context-handoff` hook and the `coord` plugin live in this repo (`~/Documents/claude-agent-workflow`, public GitHub `haroongondal/claude-agent-workflow`), not in `~/.claude` and not in apps-hub.
 - The skills and hook reach teammates through the CD Engineering Tools plugin. coord stays out of that plugin: its hooks refuse other sessions' edits.
 - No attribution lines in commits. Commit or push only when the owner asks.
 - Several Claude sessions run against apps-hub at once. Do not delete a plugin cache directory a live session may use.
@@ -16,7 +16,7 @@ Read this file completely first. Trust the verified facts below and do not redo 
 ## Decisions
 
 - Two plugins in one marketplace (`claude-agent-workflow`): `coord` and `agent-workflow` (skills plus hook). Install only `coord` locally. `agent-workflow` is the source for the CD Engineering Tools copy, and installing it too would run the skills and hook twice.
-- Repo is private. apps-hub is public, so a clone of apps-hub cannot fetch this marketplace unless the repo is made public.
+- Repo is public (checked 2026-12-25; it was planned as private). Put nothing internal in it.
 - The hook's main-session warning no longer points at `~/.claude/CLAUDE.md` alone, because teammates do not have it.
 
 ## Verified facts
@@ -36,6 +36,7 @@ Read this file completely first. Trust the verified facts below and do not redo 
 
 ## Session log
 
+- 2026-12-25 (later): added the mods `agents-panel` 0.3.1 and `session-bar` 0.1.2 as plugins. Their source is `~/Documents/claude-mods/mods/<name>`: edit and test there, then copy here, keeping this repo's `author` and `license` in plugin.json.
 - 2026-12-25: `phased-orchestration` now says three nesting levels is the default and names `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (CD Engineering Tools 0.3.4). That plugin had also been edited directly on 2026-11-12 (0.3.3: section 0 of `parallel-agents-coord`, new descriptions), so both skills were copied back here (agent-workflow 1.0.4). Both copies are the same again.
 - 2026-11-10 (later): added the replace-superpowers sentence to the skill description (agent-workflow 1.0.2, CD Engineering Tools 0.2.2) and the deny rule above. CAS repo `CLAUDE.md` now has a section telling agents to update the `integrating-with-cas` and `channel-dynamics-ui` skills in the plugin when CAS changes.
 - 2026-11-10: moved everything here, published CD Engineering Tools 0.2.0, switched coord to the new marketplace, removed the global skill and hook copies. Then added the missing instructions to `parallel-agents-coord` (agent-workflow 1.0.1, CD Engineering Tools 0.2.1).

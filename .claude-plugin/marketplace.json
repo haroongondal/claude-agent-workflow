@@ -12,6 +12,16 @@
       "name": "agent-workflow",
       "source": "./plugins/agent-workflow",
       "description": "Skills for parallel subagents in one repo and for phase-sized builds, plus a hook that warns at 85% of the context window."
+    },
+    {
+      "name": "agents-panel",
+      "source": "./plugins/agents-panel",
+      "description": "A map of agents and their subagents, coord claims and queues, and a warning when two agents edit one file."
+    },
+    {
+      "name": "session-bar",
+      "source": "./plugins/session-bar",
+      "description": "Context, handoff, cost, tokens, time and ponytail's controls in one slim bar above the prompt."
     }
   ]
 }

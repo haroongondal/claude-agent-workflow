@@ -1,0 +1,25 @@
+{
+  "name": "session-bar",
+  "version": "0.1.2",
+  "description": "Context, handoff, cost, tokens, time and ponytail's controls in one slim bar above the prompt, in place of five rows",
+  "author": { "name": "haroongondal" },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "thresholdUsd": {
+      "type": "number",
+      "title": "Spend limit (USD)",
+      "description": "Warn when more than this many US dollars are spent inside the window",
+      "default": 2,
+      "min": 0.01
+    },
+    "windowMinutes": {
+      "type": "number",
+      "title": "Window (minutes)",
+      "description": "How many recent minutes of spend count against the limit",
+      "default": 5,
+      "min": 1,
+      "max": 1440
+    }
+  }
+}
