@@ -3,6 +3,7 @@ import type { AgentInfo, On } from 'claude-code'
 
 import { grouped, namesOf } from '../hooks/coord'
 import { cardWidth, inOrder, summary, trimmed, withoutEnded } from '../hooks/map'
+import { SPLIT_PROMPT } from '../hooks/parallel'
 import { NO_WORK, withEdit, withLock } from '../hooks/work'
 import type { Agent } from '../types'
 
@@ -38,10 +39,10 @@ const PANE = {
   },
 } as const
 
-type Engine = { agents: AgentInfo[]; files?: Record<string, string>; isPlaced?: boolean; spawns?: string; viewDeny?: string }
+type Engine = { agents: AgentInfo[]; files?: Record<string, string>; isPlaced?: boolean; spawns?: string; viewDeny?: string; drop?: string }
 
 function standInForEngine(on: On, engine: Engine) {
-  const seen = { toasts: [] as string[], opens: 0, lists: 0, panes: [] as { id: string }[], views: [] as unknown[] }
+  const seen = { toasts: [] as string[], opens: 0, lists: 0, panes: [] as { id: string }[], views: [] as unknown[], prompts: [] as string[] }
   const files = engine.files ?? {}
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 'me-session' }))
@@ -62,6 +63,10 @@ function standInForEngine(on: On, engine: Engine) {
   on('agent.spawn', () => ({ model: 'haiku', agentId: engine.spawns }))
   on('turn.start', (_, e) => ({ turnId: e.turnId }) as never)
   on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('prompt.submit', (_, { text }) => {
+    seen.prompts.push(text)
+    return engine.drop === undefined ? { text } : { drop: engine.drop }
+  })
   on('ui.view', (_, e) => {
     seen.views.push(e)
     return { value: engine.viewDeny === undefined ? {} : { deny: engine.viewDeny } } as never
@@ -347,4 +352,20 @@ test("the slim bar's button opens the panel", { plugins: [BAR] }, async ($, on) 
   const seen = standInForEngine(on, { agents: [] })
   await $.command.run({ command: 'press', args: '', origin: { kind: 'human' }, presentation: { columns: 80 } } as never)
   expect(seen.opens).toBe(1)
+})
+
+test('Run in parallel sends the request, idle and mid-turn, and says when it was not sent', async ($, on) => {
+  mock.clock(on, { now: 0 })
+  const engine: Engine = { agents: [] }
+  const seen = standInForEngine(on, engine)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'parallel' })
+  await $.turn.start({ text: '', turnId: 't' } as never)
+  await ui.press({ key: 'parallel' })
+  await $.turn.complete({ answer: '', durationMs: 1, isAborted: false, turnId: 't', reason: 'answer' } as never)
+  engine.drop = 'busy'
+  await ui.press({ key: 'parallel' })
+  expect(seen.prompts).toEqual([SPLIT_PROMPT, SPLIT_PROMPT, SPLIT_PROMPT])
+  expect(seen.toasts.at(-1)).toBe('The request was not sent: busy')
+  await ui.unmount()
 })

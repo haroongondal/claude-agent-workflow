@@ -36,6 +36,6 @@ export type Board = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'agents-panel': { work: Work; board: Board; hasOpened: boolean }
+    'agents-panel': { work: Work; board: Board; hasOpened: boolean; isWorking: boolean }
   }
 }

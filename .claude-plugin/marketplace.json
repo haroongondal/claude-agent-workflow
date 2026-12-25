@@ -16,7 +16,7 @@
     {
       "name": "agents-panel",
       "source": "./plugins/agents-panel",
-      "description": "A map of agents and their subagents, coord claims and queues, and a warning when two agents edit one file."
+      "description": "A map of agents and their subagents, coord claims and queues, a warning when two agents edit one file, and a button that splits the task across parallel agents."
     },
     {
       "name": "session-bar",

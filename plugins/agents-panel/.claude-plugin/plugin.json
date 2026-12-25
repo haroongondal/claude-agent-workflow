@@ -1,7 +1,7 @@
 {
   "name": "agents-panel",
-  "version": "0.3.1",
-  "description": "A map of agents and their subagents, coord claims and queues, and a warning when two agents edit one file",
+  "version": "0.4.0",
+  "description": "A map of agents and their subagents, coord claims and queues, a warning when two agents edit one file, and a button that splits the task across parallel agents",
   "author": { "name": "haroongondal" },
   "license": "MIT",
   "types": "./types/index.d.ts"

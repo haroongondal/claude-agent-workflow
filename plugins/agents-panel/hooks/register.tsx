@@ -17,6 +17,7 @@ import {
   withoutEnded,
 } from './map'
 import type { Node } from './map'
+import { SPLIT_PROMPT } from './parallel'
 import { baseName, isBusy, MAIN, nameOf, NO_WORK, withEdit, withLock } from './work'
 
 const PANE = 'agents-panel'
@@ -42,6 +43,7 @@ const LINE = { across: 0.13, down: 0.06 }
 const work = atom({ plugin: 'agents-panel', key: 'work' } as const, NO_WORK)
 const board = atom({ plugin: 'agents-panel', key: 'board' } as const, EMPTY)
 const hasOpened = atom({ plugin: 'agents-panel', key: 'hasOpened' } as const, false)
+const isWorking = atom({ plugin: 'agents-panel', key: 'isWorking' } as const, false)
 
 async function refresh($: EngineInterface) {
   const home = (await $.env.get('HOME')) ?? ''
@@ -97,6 +99,19 @@ async function open($: EngineInterface) {
   return opened.isPlaced
 }
 
+// Not awaited by the press: an idle-only prompt can wait longer than a press may take.
+async function splitTask($: EngineInterface) {
+  const isMidTurn = await read($, isWorking)
+  const text = SPLIT_PROMPT
+  const sent = $.prompt.submit(isMidTurn ? { text, wait: false } : { text, consent: 'Pressed Run in parallel' })
+  $.ui.toast('Asked Claude to split the task across agents')
+  void sent
+    .then(({ drop }) => drop !== undefined && $.ui.toast(`The request was not sent: ${drop}`))
+    .catch((error: unknown) => {
+      $.ui.toast(`The request was not sent: ${error instanceof Error ? error.message : String(error)}`)
+    })
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -150,7 +165,9 @@ export const register: Register = on => {
 
   // An agent woken by a message starts a turn with no spawn.
   on('turn.start', async ($, e, next) => {
-    if (e.agentId !== undefined) {
+    if (e.agentId === undefined) {
+      await update($, isWorking, () => true)
+    } else {
       $.clock.after(SETTLE_MS, () => void refresh($))
     }
 
@@ -161,7 +178,9 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const done = await next(e)
     const { agentId, reason } = e
-    if (agentId !== undefined) {
+    if (agentId === undefined) {
+      await update($, isWorking, () => false)
+    } else {
       const [endTime, agents] = await Promise.all([$.clock.now(), $.agent.list()])
       const status = reason === 'answer' ? 'completed' : reason === 'aborted' ? 'killed' : 'failed'
       const tokens = agents.find(({ id }) => id === agentId)?.tokenCount
@@ -382,6 +401,7 @@ export const register: Register = on => {
             <Text bold>Agents</Text>
             {agents.length > 0 && <Text dimColor>{summary(agents)}</Text>}
             <Box flexGrow={1} />
+            <Button key="parallel" label="Run in parallel" onPress={() => splitTask($)} />
             {agents.some(isOver) && (
               <Button
                 key="clear"

@@ -29,6 +29,7 @@ KEY is a path, `device:<id>` or `app:<package>`. Limits: macOS and Linux only (`
 A Claude Code mod: `/agents-panel` opens a panel beside the chat, and it opens by itself the first time two agents run at once.
 
 - **Map.** Every agent and the subagents it started, with status, time, tokens and edited files. On the desktop app each card opens that agent's conversation; the terminal shows the same tree as text.
+- **Run in parallel.** A button that asks Claude to split the current task across agents, following `parallel-agents-coord` when that skill is installed. With fewer than two independent parts it says so and starts none.
 - **Claims and queues.** Who holds what in coord, and who waits. Without coord the section says nothing is claimed.
 - **Two agents on one file.** A warning when an agent edits a file that another agent still at work has edited. It blocks nothing, and stays quiet when both took a `filelock` on the file. It sees Claude's edit tools, not changes made through shell commands.
 

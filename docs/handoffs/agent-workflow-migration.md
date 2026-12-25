@@ -36,6 +36,7 @@ Read this file completely first. Trust the verified facts below and do not redo 
 
 ## Session log
 
+- 2026-12-25 (evening): `agents-panel` 0.4.0 adds the Run in parallel button.
 - 2026-12-25 (later): added the mods `agents-panel` 0.3.1 and `session-bar` 0.1.2 as plugins. Their source is `~/Documents/claude-mods/mods/<name>`: edit and test there, then copy here, keeping this repo's `author` and `license` in plugin.json.
 - 2026-12-25: `phased-orchestration` now says three nesting levels is the default and names `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (CD Engineering Tools 0.3.4). That plugin had also been edited directly on 2026-11-12 (0.3.3: section 0 of `parallel-agents-coord`, new descriptions), so both skills were copied back here (agent-workflow 1.0.4). Both copies are the same again.
 - 2026-11-10 (later): added the replace-superpowers sentence to the skill description (agent-workflow 1.0.2, CD Engineering Tools 0.2.2) and the deny rule above. CAS repo `CLAUDE.md` now has a section telling agents to update the `integrating-with-cas` and `channel-dynamics-ui` skills in the plugin when CAS changes.
