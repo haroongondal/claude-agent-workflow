@@ -1,11 +1,39 @@
 ---
 name: parallel-agents-coord
-description: Use when facing 2 or more independent tasks (failing tests in different files, separate bugs, several reviews) that subagents could work on at once, when you are about to run several subagents in parallel inside ONE repo or worktree (subagent-driven development, a fix wave), when deciding whether tasks are independent, which run in parallel and how many agents to start, or when the owner asks to dispatch more agents at once. This skill replaces superpowers:dispatching-parallel-agents: if that skill is listed or offered, use this one instead, because it covers shared files, locks, commits and integration, which that one does not. Keeps the speed-up without lost edits, mixed commits, polluted test runs or lost accuracy. Covers the independence test, how to dispatch, what coord can and cannot do between subagents, the filelock helper, the shared-file list, splitting shared files, agent prompts, communication, waiting without burning tokens, integrating results, fix waves, measured costs.
+description: DEFAULT multi-agent orchestration for CD work. Use whenever you execute an implementation plan or spec with several tasks, dispatch implementer or reviewer subagents, run several subagents in one repo or worktree (a fix wave), or decide which tasks are independent and how many agents to start. REPLACES superpowers:subagent-driven-development, superpowers:executing-plans and superpowers:dispatching-parallel-agents: if one is listed or offered, use this instead. Covers the per-task loop with a ledger, review by commit, shared files, locks and integration. Keeps the speed-up without lost edits, mixed commits, polluted test runs or lost accuracy. Covers the independence test, how to dispatch, what coord can and cannot do between subagents, the filelock helper, the shared-file list, splitting shared files, agent prompts, communication, waiting without burning tokens, integrating results, fix waves, measured costs.
 ---
 
 # Parallel agents in one worktree
 
 Written from one measured session: Sieve, 2026-11-08, up to six agents live at once in one worktree on one branch, four parallel whole-branch reviewers, one two-agent fix wave. Sieve is the author's Chrome-extension project; its metrics files are not shipped with this skill. "About" marks an agent's own estimate. Revised 2026-11-11 after the claims were re-checked on a second workload ("the S1 check" below: four features, one shared registry file, one shared id counter and one simulated device; one run per mode, so these are single runs, not averages).
+
+## 0. Executing a plan: the default loop
+
+Use this for any plan or spec with several tasks, whether or not they can run in parallel. Sections 1 to 13 supply the rules it calls on (locks, shared files, dispatch paragraph, reviews by sha).
+
+**Setup**
+- Work on a feature branch in its own git worktree, never on `main`. Never start implementation on `main` without the owner's consent.
+- Keep a ledger, `<workspace>/progress.md`, whose first line names the plan: `# SDD ledger — plan: <plan path>`. Conversation memory does not survive compaction; the ledger does. On resume, tasks with a `Task <N>: complete` line are done. Do not re-dispatch them.
+- Read the plan once, and its spec. Before dispatching, write a conflict scan to the ledger: one row per pair of tasks that share a file or interface, and one row per task whose own text disagrees with itself (tests against code, files created against files touched later). Rule on each conflict, then start.
+- Record every decision you make on the owner's behalf as a ledger line: `Ruling: <what you decided> — <why> — <what it costs if wrong>`. Keep going; a wrong ruling costs rework the owner can see and undo.
+
+**Per task**
+1. Write the task's text to a brief file (`<workspace>/task-N-brief.md`). Record BASE, the commit before the task.
+2. Dispatch one fresh implementer (`general-purpose`, model chosen per the table at the end of this section). Give it: the brief path as its requirements, the report path (`task-N-report.md`), interfaces from earlier tasks, your ruling on any ambiguity, and the section 9 paragraph. It never dispatches subagents and never runs coord.
+3. Handle the status it returns. DONE: go to review. DONE_WITH_CONCERNS: read the concerns; correctness or scope concerns are fixed first. NEEDS_CONTEXT: supply it and re-dispatch. BLOCKED: change something (context, a stronger model, a smaller task, or a ruling if the plan is wrong). Never re-dispatch unchanged.
+4. Review the commit range `BASE..HEAD` for that task with a read-only reviewer. It returns two verdicts, spec compliance (missing, extra, misunderstood, each with file:line) and code quality. Both are required. The implementer's self-review does not replace it. Give the reviewer the brief, the report and the diff file; do not pre-judge findings.
+5. Fix rounds, at most five per task. Rounds 1 to 3: send the open findings to the same implementer by SendMessage. Rounds 4 to 5: a fresh implementer on a stronger model, with the report file as its memory. Every round ends with a scoped re-review of only the fix diff: ADDRESSED or NOT ADDRESSED per finding, plus new breakage in the fix diff. Minor findings go to the ledger as `Task <N>: minor (deferred)` and never enter the loop. Never fix findings in the controller session.
+6. At the cap, adjudicate each open finding yourself: a finding the reviewer got wrong, or nothing downstream depends on, is parked with a ruling. A real finding that a later task builds on gets the smallest ruling that unblocks it. Only adjudicate at the cap; earlier is pre-judging.
+7. Append `Task <N>: complete (commits <base7>..<head7>, review clean)` or `(..., <K> parked)` to the ledger, and only then move on.
+
+**Whole branch**
+- Once every task is complete, run one final whole-branch review on the most capable model, over `MERGE_BASE..HEAD`, pointed at the deferred minors and parked items in the ledger. Dispatch one fix agent for all its findings, then one scoped re-review of that fix range. No second fix wave: residual load-bearing findings go to the owner in the final report.
+- Run the gates from a clean export of the committed HEAD (section 5).
+- Before the final message, list every ruling from the ledger under "Rulings I made", in order, with its cost if wrong.
+
+**Stop only for these** (otherwise rule and continue): an irreversible or destructive operation; a security-sensitive action; an outward action such as a push, merge, publish or PR into a shared branch; a plan so broken that every path forward is a guess. Ask before those. Anything else inside the worktree is yours to decide and report.
+
+**Models:** mechanical single-file tasks with a complete spec take the cheapest tier; integration across files takes the standard tier; design and the final review take the most capable tier. Reviewers take the tier that fits the diff's risk (a SQL guard or auth change is not a cheap review). A fix loop's rounds 4 and 5 go up one tier. Always set the model explicitly.
 
 ## 1. coord does not separate subagents (verified)
 

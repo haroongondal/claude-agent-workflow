@@ -1,6 +1,6 @@
 # Handoff: moving coord, the parallel-agent skills and the context hook to their own project
 
-Last updated 2026-11-10.
+Last updated 2026-12-25.
 
 ## Resume prompt
 
@@ -36,6 +36,7 @@ Read this file completely first. Trust the verified facts below and do not redo 
 
 ## Session log
 
+- 2026-12-25: `phased-orchestration` now says three nesting levels is the default and names `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (CD Engineering Tools 0.3.4). That plugin had also been edited directly on 2026-11-12 (0.3.3: section 0 of `parallel-agents-coord`, new descriptions), so both skills were copied back here (agent-workflow 1.0.4). Both copies are the same again.
 - 2026-11-10 (later): added the replace-superpowers sentence to the skill description (agent-workflow 1.0.2, CD Engineering Tools 0.2.2) and the deny rule above. CAS repo `CLAUDE.md` now has a section telling agents to update the `integrating-with-cas` and `channel-dynamics-ui` skills in the plugin when CAS changes.
 - 2026-11-10: moved everything here, published CD Engineering Tools 0.2.0, switched coord to the new marketplace, removed the global skill and hook copies. Then added the missing instructions to `parallel-agents-coord` (agent-workflow 1.0.1, CD Engineering Tools 0.2.1).
 
@@ -44,4 +45,4 @@ Read this file completely first. Trust the verified facts below and do not redo 
 - Old GitHub repo `haroongondal/claude-coord` still exists. The token lacks `delete_repo`. Owner runs `gh auth refresh -h github.com -s delete_repo && gh repo delete haroongondal/claude-coord --yes`.
 - Open question for the owner: whether apps-hub's own `.claude/agents` (11), `.claude/skills` (7) and `.claude/rules` (2) should also move here. They are written for apps-hub (its AGENTS.md rules). Not moved.
 - Old coord cache `~/.claude/plugins/cache/claude-coord/` is left for Claude Code to clean up once live sessions end.
-- To change the skills or hook: edit here, run the tests, run the sync script, bump both plugin versions, publish `~/Documents/cd-engineering-tools` with PublishPlugin (`replace: true`), then `claude plugin update cd-engineering-tools@claudeai-organization-library`.
+- To change the skills or hook: edit here, never in the published copy (the sync script overwrites it), run the tests, run the sync script, bump both plugin versions, publish `~/Documents/cd-engineering-tools` with PublishPlugin (`replace: true`), then `claude plugin update cd-engineering-tools@claudeai-organization-library`.

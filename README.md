@@ -20,7 +20,7 @@ KEY is a path, `device:<id>` or `app:<package>`. Limits: macOS and Linux only (`
 
 ## agent-workflow
 
-- **`parallel-agents-coord` skill.** Running several subagents in one repo: what coord cannot do between subagents, planning and the shared-file list, splitting shared files, the dispatch paragraph, fix waves, measured costs. Ships `scripts/filelock`, an atomic symlink lock (`acquire`, `release`, `break`, `status`).
+- **`parallel-agents-coord` skill.** Running several subagents in one repo: the default per-task loop for a plan (ledger, briefs, review by commit), what coord cannot do between subagents, planning and the shared-file list, splitting shared files, the dispatch paragraph, fix waves, measured costs. Ships `scripts/filelock`, an atomic symlink lock (`acquire`, `release`, `break`, `status`).
 - **`phased-orchestration` skill.** A build split into phases that each fill a context window: main session, phase agent, workers, a per-run task cap with PARTIAL and resume, and a phase-brief template.
 - **`context-handoff` hook.** Warns at 85% of the context window, for the main session and for subagents (it reads the subagent's own transcript).
 
