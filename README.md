@@ -22,7 +22,7 @@ KEY is a path, `device:<id>` or `app:<package>`. Limits: macOS and Linux only (`
 
 - **`parallel-agents-coord` skill.** Running several subagents in one repo: the default per-task loop for a plan (ledger, briefs, review by commit), what coord cannot do between subagents, planning and the shared-file list, splitting shared files, the dispatch paragraph, fix waves, measured costs. Ships `scripts/filelock`, an atomic symlink lock (`acquire`, `release`, `break`, `status`).
 - **`phased-orchestration` skill.** A build split into phases that each fill a context window: main session, phase agent, workers, a per-run task cap with PARTIAL and resume, and a phase-brief template.
-- **`context-handoff` hook.** Warns at 85% of the context window, for the main session and for subagents (it reads the subagent's own transcript).
+- **`context-handoff` hook.** Warns at 85% of the context window, for the main session and for subagents (it reads the subagent's own transcript). It also holds an automatic compaction back and asks Claude to hand off first: the one after about an hour's pause (chats over 200K tokens) and the one at the compaction window (400K by default on a 1M model). In the middle of work it gives way after 20K more tokens, always at 95% of the window, and never blocks `/compact`. The first message after a pause then reads the whole chat again.
 
 ## agents-panel
 
