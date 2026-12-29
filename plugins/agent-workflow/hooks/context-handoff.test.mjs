@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -89,7 +89,7 @@ test('as a hook: hold back, tell the main chat once, let /compact and subagents 
   const run = (event, more = {}) => {
     const r = spawnSync(process.execPath, [fileURLToPath(new URL('./context-handoff.mjs', import.meta.url))], {
       input: JSON.stringify({ hook_event_name: event, transcript_path: transcript, ...more }),
-      env: { ...process.env, TMPDIR: dir, TEMP: dir }, encoding: 'utf8',
+      encoding: 'utf8',
     })
     assert.equal(r.status, 0, r.stderr)
     return r.stdout ? JSON.parse(r.stdout) : null
@@ -100,6 +100,7 @@ test('as a hook: hold back, tell the main chat once, let /compact and subagents 
     assert.equal(run('PreCompact', { trigger: 'manual' }), null)
     assert.equal(run('PreCompact', { trigger: 'auto', agent_id: 'a1' }), null)
     assert.equal(run('PreCompact', { trigger: 'auto' }).decision, 'block')
+    assert.ok(existsSync(join(dir, 'chat-1', 'context-handoff.json')), "kept in the chat's own folder")
     assert.equal(run('PostToolUse', { agent_id: 'a1' }), null, 'a subagent does not take the message')
     const { hookSpecificOutput: told } = run('PostToolUse')
     assert.equal(told.hookEventName, 'PostToolUse')

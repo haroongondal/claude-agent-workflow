@@ -1,6 +1,5 @@
 // Opus 4.7+, Sonnet 5.5, Fable and Haiku 5.5 get no token count from the API, so this reads the exact usage from the transcript.
-import { closeSync, fstatSync, openSync, readFileSync, readSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -88,11 +87,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } catch {
     process.exit(0)
   }
-  const holdPath = join(tmpdir(), `context-handoff-${basename(input.transcript_path, '.jsonl')}.json`)
+  const chatDir = join(dirname(input.transcript_path), basename(input.transcript_path, '.jsonl'))
+  const holdPath = join(chatDir, 'context-handoff.json')
   if (input.hook_event_name === 'PreCompact') {
     if (sub || input.trigger !== 'auto') process.exit(0)
     const hold = holdBack(readHold(holdPath), usage)
     if (hold) {
+      mkdirSync(chatDir, { recursive: true, mode: 0o700 })
       writeFileSync(holdPath, JSON.stringify(hold))
       console.log(JSON.stringify({ decision: 'block', reason: 'Held back so Claude can hand off to a new chat first. /compact still works.' }))
     } else rmSync(holdPath, { force: true })
